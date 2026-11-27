@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>LINE遷移の実機検証</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font: 16px/1.65 system-ui, sans-serif; color: #172c25; background: #f4f8f5 }
+    main { max-width: 700px; margin: auto; padding: 24px 16px 48px }
+    h1, h2 { line-height: 1.35 }
+    section, details { background: white; padding: 16px; border: 1px solid #cddbd3; border-radius: 12px; margin-top: 16px }
+    dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px }
+    dd { margin: 0; overflow-wrap: anywhere }
+    a.test, button { display: block; margin: 10px 0 0; padding: 10px 12px; color: #15352b; background: #e5f5e9; border: 1px solid #6c9481; border-radius: 8px; font: inherit; text-align: left }
+    a[aria-disabled="true"] { opacity: .55 }
+    small { display: block; margin: 4px 0 12px; color: #43574d }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem }
+    label { display: block; margin: 8px 0 }
+    input[type="text"], input[type="url"] { width: 100%; padding: 8px }
+    fieldset { min-width: 0 }
+    select { display: block; font: inherit }
+    :focus-visible { outline: 2px solid #13694b; outline-offset: 3px }
+  </style>
+  <script defer src="test.js"></script>
+</head>
+<body>
+  <main>
+    <h1>LINE遷移の実機検証</h1>
+    <p>1方式ずつ試し、戻ったら結果を記録してください。画面が非表示になっただけでは、LINE起動の成功とは判断できません。</p>
+    <section aria-labelledby="environment">
+      <h2 id="environment">端末と経路</h2>
+      <dl>
+        <dt>OS</dt><dd id="os"></dd>
+        <dt>TikTok</dt><dd id="tiktok"></dd>
+        <dt>ブラウザ</dt><dd id="browser"></dd>
+        <dt>User-Agent</dt><dd id="ua"></dd>
+        <dt>エルメURL</dt><dd id="route">確認中</dd>
+      </dl>
+    </section>
+    <section aria-labelledby="methods">
+      <h2 id="methods">遷移方式</h2>
+      <p>AとCを比較すると、発行ページ内のPOSTと旧LIFFへのJavaScript遷移を含む導線と、現行LIFFへの直接タップを比較できます。Dとの比較も合わせて記録してください。</p>
+      <label>検証専用のエルメ発行URL <input id="elme-input" type="url" autocomplete="off"></label>
+      <label><input type="checkbox" id="production"> 既存のTikTok_1経路を使う（エルメの本番集計に記録される場合があります）</label>
+      <label>LINE公式が発行した検証用の経路別追加URL <input id="official-input" type="url" autocomplete="off"></label>
+      <small id="config-status" role="status"></small>
+      <div id="links"></div>
+      <details><summary>外部ブラウザで比較する</summary>
+        <p>TikTokのメニューから外部ブラウザを選ぶか、このページのURLをSafari・Chromeで開き、同じ方式を試してください。設定と記録はブラウザごとに保持されます。</p>
+      </details>
+    </section>
+    <section aria-labelledby="result">
+      <h2 id="result">実機で確認した結果</h2>
+      <p id="attempt">遷移試行前</p>
+      <fieldset id="checks" disabled>
+        <legend>試行結果（実機・管理画面で確認）</legend>
+        <div id="outcomes"></div>
+        <label>必要だったタップ回数（検証ボタンを含む） <input type="number" id="taps" min="1" step="1" inputmode="numeric"></label>
+        <label>エラー・備考 <input id="note" type="text" maxlength="300"></label>
+      </fieldset>
+      
+    </section>
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">検証ログ</h2>
+      <small>記録はこのブラウザに保存します。診断結果はサーバーに送信しません。</small>
+      <button id="copy-log" type="button">結果をJSONでコピー</button>
+      <button id="download" type="button">JSONをダウンロード</button>
+      <small id="log-status" role="status"></small>
+      <pre id="log"></pre>
+    </section>
+  </main>
+</body>
+</html>

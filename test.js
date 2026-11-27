@@ -33,6 +33,10 @@ const methods = {
   G: "LINE公式アカウントの直接追加",
   H: "LINE公式の経路別友だち追加",
 };
+const manualMethods = {
+  B0: "pure-b", I: "pure-chat", J: "pure-friends", K: "pure-account", L: "pure-short",
+  M: "pure-chrome", N: null,
+};
 const storageKey = "carinara-line-test-v2";
 let state = { attempts: [], observations: [], config: {} };
 try {
@@ -104,17 +108,33 @@ for (const [id, name] of Object.entries(methods)) {
       return;
     }
     lastTap = performance.now();
-    state.attempts.push({
-      method: id, name, url: link.getAttribute("href"), time: new Date().toISOString(),
-      results: Object.fromEntries(Object.keys(outcomes).map((key) => [key, "unknown"])),
-      taps: null, note: "",
-    });
     // Leave navigation to the anchor in this same tap.
-    record("遷移試行", id, false);
+    startAttempt(id, name, link.getAttribute("href"), "HTML aタグ（クリック記録あり）", false);
     requestAnimationFrame(render);
   });
   byId("links").append(link);
 }
+function startAttempt(method, name, url, navigation, update = true) {
+  state.attempts.push({
+    method, name, url, navigation, time: new Date().toISOString(),
+    results: Object.fromEntries(Object.keys(outcomes).map((key) => [key, "unknown"])),
+    taps: null, note: "",
+  });
+  record(update ? "手動で試行登録" : "遷移試行", method, update);
+}
+
+const manualSelect = byId("manual-method");
+for (const [method, id] of Object.entries(manualMethods)) {
+  const name = id ? byId(id).textContent.trim() : "N. TikTokのメニューから外部ブラウザ";
+  manualSelect.add(new Option(name, method));
+}
+byId("manual-start").addEventListener("click", () => {
+  const method = manualSelect.value;
+  const id = manualMethods[method];
+  startAttempt(method, manualSelect.selectedOptions[0].text, id ? byId(id).href : location.href,
+    id ? "HTML aタグ（タップ処理なし）" : "TikTokメニューまたはURLを手動で開く");
+});
+
 for (const input of [elmeInput, officialInput, production]) input.addEventListener("input", updateLinks);
 updateLinks();
 
@@ -153,7 +173,7 @@ function json() {
 }
 function render() {
   const attempt = latest();
-  byId("attempt").textContent = attempt ? `${attempt.method}. ${attempt.name} / ${attempt.time}` : "遷移試行前";
+  byId("attempt").textContent = attempt ? `${attempt.method}. ${attempt.name} / ${attempt.navigation || "HTML aタグ"} / ${attempt.time}` : "遷移試行前";
   byId("checks").disabled = !attempt;
   for (const key of Object.keys(outcomes)) byId(key).value = attempt?.results[key] || "unknown";
   byId("taps").value = attempt?.taps ?? "";

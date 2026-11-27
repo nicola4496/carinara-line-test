@@ -14,6 +14,8 @@
     dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px }
     dd { margin: 0; overflow-wrap: anywhere }
     a.test, button { display: block; margin: 10px 0 0; padding: 10px 12px; color: #15352b; background: #e5f5e9; border: 1px solid #6c9481; border-radius: 8px; font: inherit; text-align: left }
+    a.test[href]::after { content: attr(href); display: block; font-size: .8rem; overflow-wrap: anywhere }
+    textarea { width: 100%; font: inherit }
     a[aria-disabled="true"] { opacity: .55 }
     small { display: block; margin: 4px 0 12px; color: #43574d }
     pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .875rem }
@@ -47,18 +49,32 @@
       <label>LINE公式が発行した検証用の経路別追加URL <input id="official-input" type="url" autocomplete="off"></label>
       <small id="config-status" role="status"></small>
       <div id="links"></div>
-      <details><summary>外部ブラウザで比較する</summary>
-        <p>TikTokのメニューから外部ブラウザを選ぶか、このページのURLをSafari・Chromeで開き、同じ方式を試してください。設定と記録はブラウザごとに保持されます。</p>
-      </details>
+    </section>
+    <section aria-labelledby="direct">
+      <h2 id="direct">HTMLだけで遷移する比較リンク</h2>
+      <p>各リンクはHTMLのaタグです。タップを処理するJavaScriptはありません。結果は戻ってから下の「手動で試行を登録」で記録してください。</p>
+      <a class="test" id="pure-b" href="https://liff.line.me/2012129648-9G4kR6GL">B0. 現行LIFF（Bと同じURL・純粋なHTML）</a>
+      <a class="test" id="pure-chat" href="https://line.me/R/nv/chat">I. LINEのトーク一覧</a>
+      <a class="test" id="pure-friends" href="https://line.me/R/nv/addFriends">J. LINEの友だち追加画面</a>
+      <a class="test" id="pure-account" href="https://line.me/R/ti/p/@729poyjb">K. キャリナラ公式アカウント（Gと同じURL・純粋なHTML）</a>
+      <a class="test" id="pure-short" href="https://lin.ee/QbGbA3D">L. キャリナラの通常の友だち追加URL</a>
+      <p>I〜LはエルメとLIFFを経由せず、LINE側の機能・追加リンクを開きます。</p>
+      <h3>外部ブラウザでの比較</h3>
+      <a class="test" id="pure-chrome" href="googlechromes://nicola4496.github.io/carinara-line-test/">M. iPhoneのChromeでこのページを開く</a>
+      <small>Chromeインストール済みのiPhone向け。TikTokがこのリンクを許可する環境で試せます。</small>
+      <p>N. Safariで再試行するには、Safariを既定に設定し、TikTokのメニューに「ブラウザで開く」が表示される場合はタップしてください。メニューが使えない場合はURLをコピーしてSafariのアドレス欄から開けます。Chromeでも同じ手順で比較できます。</p>
+      <a href="https://nicola4496.github.io/carinara-line-test/">https://nicola4496.github.io/carinara-line-test/</a>
     </section>
     <section aria-labelledby="result">
       <h2 id="result">実機で確認した結果</h2>
+      <label>手動で記録する方式 <select id="manual-method"></select></label>
+      <button id="manual-start" type="button">手動で試行を登録</button>
       <p id="attempt">遷移試行前</p>
       <fieldset id="checks" disabled>
         <legend>試行結果（実機・管理画面で確認）</legend>
         <div id="outcomes"></div>
         <label>必要だったタップ回数（検証ボタンを含む） <input type="number" id="taps" min="1" step="1" inputmode="numeric"></label>
-        <label>エラー・備考 <input id="note" type="text" maxlength="300"></label>
+        <label>実際に表示された画面・エラー文 <textarea id="note" maxlength="300" rows="3" placeholder="例：TikTok内でエラー画面、Safariが開いた、LINEのトーク一覧が開いた"></textarea></label>
       </fieldset>
       
     </section>

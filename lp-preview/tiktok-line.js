@@ -56,14 +56,6 @@
 
   const dialog = document.getElementById("line-handoff");
   if (typeof dialog?.showModal !== "function") return;
-  const copy = document.getElementById("line-handoff-copy");
-  const manual = document.getElementById("line-handoff-manual");
-  const url = document.getElementById("line-handoff-url");
-  const status = document.getElementById("line-handoff-status");
-  let copyRecorded = false;
-  let copyPending = false;
-  const instructions = "Safariを開き、アドレス欄に貼り付けて移動し、LINEボタンをタップしてください。";
-
   document.querySelectorAll(".main-lp .line-cta[data-line]").forEach((button) => {
     button.addEventListener("click", (event) => {
       if (event.defaultPrevented || dialog.open) return;
@@ -73,34 +65,9 @@
         const bytes = crypto.getRandomValues(new Uint8Array(16));
         const handoff = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
         page.search += (page.search ? "&" : "?") + marker + "=" + handoff;
-        try { history.replaceState(history.state, "", page.href); } catch { /* Copy still works. */ }
+        try { history.replaceState(history.state, "", page.href); } catch { /* The guide remains available. */ }
       }
-      url.value = page.href;
       track("TikTokLineGuideView");
     });
   });
-
-  function copied(method) {
-    if (!copyRecorded) track("TikTokLineUrlCopy", { method });
-    copyRecorded = true;
-    status.textContent = "URLをコピーしました。" + instructions;
-  }
-
-  copy.addEventListener("click", async () => {
-    if (copyPending) return;
-    copyPending = true;
-    copyRecorded = false;
-    try {
-      await navigator.clipboard.writeText(url.value);
-      copied("clipboard");
-    } catch {
-      manual.hidden = false;
-      url.focus();
-      url.select();
-      status.textContent = instructions;
-    } finally {
-      copyPending = false;
-    }
-  });
-  url.addEventListener("copy", () => copied("manual"));
 })();

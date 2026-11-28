@@ -320,3 +320,12 @@ body {
   color: inherit;
   font-size: 1.5rem;
 }
+
+.line-handoff li img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 6px 0 10px;
+  border: 1px solid #e6d9cb;
+  border-radius: 8px;
+}
